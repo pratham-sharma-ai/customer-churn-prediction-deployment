@@ -1,205 +1,107 @@
-# 📊 Customer Churn Prediction Project
+# Customer Churn Prediction
 
----
-### 🚀 Executive Summary
-This project presents an **end-to-end solution** for **predicting customer churn** in a telecommunications company. Leveraging advanced **machine learning algorithms**, **deep learning**, and **explainability techniques (SHAP)**, we deliver an actionable framework to identify potential churners and support **data-driven retention strategies**.
+End-to-end churn prediction for a telecom provider: EDA, feature engineering, three competing models, threshold tuning for class imbalance, SHAP explainability and a cost-benefit analysis to choose the production model.
 
-Our final deliverable is a **high-performance XGBoost model**, fine-tuned and deployed with a **REST API**, accompanied by a **detailed cost-benefit analysis** ensuring **strategic decision-making** to optimize customer lifetime value (CLV).
+## Problem
 
----
+Retaining a customer costs far less than acquiring a new one. The goal is to identify at-risk customers early, explain why they are at risk, and target retention spend where it pays back.
 
-## 📌 Problem Statement
-**Customer churn** is a critical challenge in the telecom industry. Retaining existing customers is significantly more cost-effective than acquiring new ones. This project aims to:
-- Identify **at-risk customers**.
-- Provide **actionable insights** for the business to **mitigate churn**.
-- Maximize **retention campaign ROI** through **precision targeting**.
+## Approach
 
----
+1. **EDA and feature engineering** to understand churn behaviour and build stronger signals
+2. **Model development**: Logistic Regression, XGBoost and a TensorFlow neural network
+3. **Class imbalance** handled with class weights and threshold tuning
+4. **Explainability** with SHAP for stakeholder-ready insights
+5. **Cost-benefit analysis** to pick the model on business cost, not accuracy alone
 
-## 🌟 Project Objectives
-1. **EDA & Feature Engineering**: Understand customer behavior and engineer impactful features.
-2. **Model Development**: Build robust predictive models (Logistic Regression, XGBoost, TensorFlow NN).
-3. **Class Imbalance Handling**: Ensure fairness by using **class weights** and **threshold tuning**.
-4. **Explainability with SHAP**: Deliver **transparent insights** for **C-suite stakeholders**.
-5. **Cost-Benefit Analysis**: Justify the retention strategy from a **financial perspective**.
-6. **Model Deployment**: Provide a **scalable REST API** for real-time churn prediction.
+## Dataset
 
----
-
-## 📂 Project Structure
-```plaintext
-customer-churn-prediction-deployment/
-🔹🔹 notebooks/
-🔹🔹 🔹 customer-churn-check.ipynb       # Final cleaned and structured notebook
-
-🔹 README.md                            # Project overview and instructions
-🔹 requirements.txt                     # Python libraries for environment setup
-🔹 .gitignore                           # Ignored files and directories
-```
-
----
-
-## 📊 Dataset Overview
-- **Source**: IBM Sample Telco Customer Churn Dataset
+- **Source**: IBM Sample Telco Customer Churn dataset
 - **Records**: 7,043 customers
-- **Features**: Demographics, Services subscribed, Account Information, Contract Details, Payment Method
+- **Features**: demographics, subscribed services, account information, contract details, payment method
 
----
+## Key findings from EDA
 
-## 🔍 Exploratory Data Analysis (EDA)
-- Clear **class imbalance**: 26% churners vs 74% non-churners.
-- Senior citizens, month-to-month contract holders, and those using electronic checks have **higher churn rates**.
-- Class imbalance was **quantified and addressed** with **class weights** and **threshold tuning**.
+- Clear class imbalance: 26% churners vs 74% non-churners
+- Senior citizens, month-to-month contracts and electronic-check payers churn more
 
----
+## Feature engineering
 
-## 🔧 Feature Engineering
-- **Security Bundle** (Online Security + Backup + Tech Support)
-- **Streaming Bundle** (TV + Movies)
-- **Average Monthly Cost**
-- **High-Risk Customer Tagging**
+- Security bundle (online security + backup + tech support)
+- Streaming bundle (TV + movies)
+- Average monthly cost
+- High-risk customer tagging
 
----
+## Models
 
-## 🧠 Machine Learning Models
-### 1. Logistic Regression (Baseline)
-- Precision: 0.52
-- Recall: 0.79
-- ROC AUC: 0.8442
-- Insights: **High recall**, good for catching churners early but increased false positives.
+| Model | Precision | Recall | ROC AUC |
+|---|---|---|---|
+| Logistic Regression (baseline) | 0.52 | 0.79 | 0.8442 |
+| **XGBoost (selected)**, tuned with RandomizedSearchCV | 0.53 | 0.77 | 0.8457 |
+| TensorFlow Neural Network | 0.53 | 0.75 | 0.8419 |
 
-### 2. XGBoost (Final Model)
-- Tuned hyperparameters via RandomizedSearchCV.
-- Precision: 0.53
-- Recall: 0.77
-- ROC AUC: 0.8457
-- **Cost-Benefit Analysis** identified it as the **optimal model**.
+Thresholds were tuned towards recall of 80% or more, so churners are caught early, with the precision-recall trade-off reviewed against business cost.
 
-### 3. TensorFlow Neural Network
-- Precision: 0.53
-- Recall: 0.75
-- ROC AUC: 0.8419
-- Competitive, but with **higher deployment and maintenance costs**.
+## Cost-benefit analysis
 
----
+| Model | False positive cost | False negative cost | Total cost |
+|---|---|---|---|
+| Logistic Regression | ₹138,500 | ₹390,000 | ₹528,500 |
+| TensorFlow Neural Network | ₹125,000 | ₹460,000 | ₹585,000 |
+| **XGBoost (selected)** | ₹128,000 | ₹425,000 | **₹553,000** |
 
-## ⚖️ Threshold Tuning & Class Imbalance Handling
-- Adjusted thresholds to optimize **Recall ≥ 80%**, ensuring **early detection** of churners.
-- Precision-Recall tradeoffs analyzed for **strategic business alignment**.
+## Why XGBoost
 
----
+Logistic Regression has a marginally lower total cost. XGBoost was chosen over it because it:
 
-## 💸 Cost-Benefit Analysis
+- delivers the highest ROC AUC with a balanced precision-recall trade-off at tuned thresholds
+- scales to large, high-volume telecom datasets for real-time scoring
+- captures non-linear feature interactions that a linear model misses
+- pairs well with SHAP for transparent, per-customer explanations
 
-| **Model**         | **False Positive Cost** | **False Negative Cost** | **Total Cost** |
-|-------------------|-------------------------|-------------------------|----------------|
-| Logistic Regression | ₹138,500               | ₹390,000               | ₹528,500       |
-| TensorFlow Neural Network | ₹125,000               | ₹460,000               | ₹585,000       |
-| **XGBoost (Selected)**   | ₹128,000               | ₹425,000               | **₹553,000**   |
+## Explainability (SHAP)
 
----
+Contract type, tenure and internet service are the top drivers of churn. SHAP summary plots make the model's decisions explainable to business stakeholders.
 
-## ✅ Why We Selected **XGBoost** as the Final Model
+## Recommendations
 
-While **Logistic Regression** demonstrated a marginally lower **Total Cost**, our recommendation favors **XGBoost** for the following reasons:
+- Prioritise month-to-month customers for retention campaigns
+- Focus on fibre-optic internet and electronic-check customers
+- Incentivise long-term contracts
+- Monitor the model and retrain quarterly as behaviour shifts
 
-### 🔥 Superior Model Performance
-- XGBoost consistently delivers **high recall**, which is critical for reducing customer churn risk.
-- **Balanced precision-recall trade-off** at optimized thresholds, ensuring both retention efficiency and cost management.
+## Deployment sketch (not included)
 
-### 🚀 Scalability and Efficiency
-- **Optimized for speed and scalability**, XGBoost efficiently handles **large-scale datasets** common in **telco industry** scenarios.
-- **Parallel processing** and optimized computation make it ideal for **real-time deployment** and **high-volume predictions**.
+The model can be served through a lightweight Flask REST API, for example:
 
-### 📈 Handles Complexity
-- Captures **non-linear feature interactions** and **complex data patterns** that simpler models like Logistic Regression may miss.
-- Robust against **imbalanced datasets**, supported by **built-in handling of missing values** and **custom class weights**.
-
-### 🔎 Interpretability with SHAP
-- **SHAP (SHapley Additive exPlanations)** enables transparent decision-making by **explaining feature contributions** at both global and individual levels.
-- Ensures compliance with **regulatory** and **stakeholder transparency** requirements.
-
-### 🌐 Industry Proven
-- Extensively used in **real-world telecom deployments** by leaders such as **Vodafone**, **Jio**, and **Verizon**.
-- Validated across multiple **industries and applications** for **customer retention** and **churn prediction**.
-
----
-
-## 🔎 Explainability with SHAP
-- **Contract type**, **tenure**, and **InternetService** are the top drivers of churn.
-- SHAP summary plots provided **C-suite explainability** and **trust in AI decisions**.
-
----
-
-## 🚀 Deployment: Flask REST API (demonstration of how the model could be deployed)
-A **Flask API** can be built to serve real-time predictions:
 ```bash
-# Run the API server
 python app.py
-
-# Endpoint
-POST /predict
-Payload (JSON): [{...customer data...}]
+# POST /predict with a JSON list of customer records
 ```
 
----
+This repo contains the analysis notebook only; the API is illustrative.
 
-## 📝 Requirements
-```bash
-numpy
-pandas
-matplotlib
-seaborn
-scipy
-scikit-learn
-xgboost
-tensorflow
-shap
-joblib
-flask
+## Repository structure
+
+```
+customer-churn-prediction-deployment/
+├── notebooks/
+│   └── customer-churn-check.ipynb   # full analysis
+├── requirements.txt
+└── README.md
 ```
 
----
+## Requirements
 
-## ✅ Key Takeaways
-1. **XGBoost** is recommended for **production deployment**, offering a **balanced performance** and **lowest churn cost**.
-2. **SHAP explanations** help align **technical outputs** with **business expectations**.
-3. Framework is **scalable**, **interpretable**, and ready for **production deployment**.
+numpy, pandas, matplotlib, seaborn, scipy, scikit-learn, xgboost, tensorflow, shap, joblib, flask (see requirements.txt)
 
----
+## Next steps
 
-## 🌟 Recommendations to Stakeholders
-- Prioritize **Month-to-Month** customers for retention campaigns.
-- Focus on customers with **Fiber Optic** internet and **Electronic Check** payments.
-- Incentivize **long-term contracts** to reduce churn.
+1. Quarterly retraining
+2. Cost-benefit reassessment as churn behaviour changes
+3. CRM integration for automated targeting
 
-## 💡 Final Recommendation
-➡️ **Deploy XGBoost as the production-grade churn prediction model**, coupled with **SHAP explainability** for actionable insights.
-➡️ Ensure **ongoing monitoring** and **periodic retraining** to maintain model relevance as customer behavior evolves.
+## Author
 
----
-
-## 🏆 Consultant's Note
-This solution not only delivers **technical rigor**, but also ensures **strategic alignment** with **business objectives**, making it a **consulting-grade framework** ready for **stakeholder presentations** and **implementation**.
-
----
-
-## 📝 What's Next?
-1. Model Retraining every quarter
-2. Cost-benefit reassessment based on updated churn behavior
-3. Integration with CRM for automated targeting
-
----
-
-## 📒 Additional Details
-All step-by-step methodologies, analyses, and recommendations are thoroughly documented in the notebook markdown.
-This provides clarity, reproducibility, and business relevance, making it a highly valuable reference for decision-makers.
-
----
-
-## 👨‍💻 Author
-**Pratham Sharma**
-- MBA (SPJIMR) | BSc (IIT Madras) | B.Tech (CSE)
-- AI Consultant and Data Scientist  
-- [LinkedIn](https://www.linkedin.com/in/pratham-sharma-spjimr)  
-- [Kaggle](https://www.kaggle.com/theprathamsharma1)
+**Pratham Sharma**, Product & Strategy Lead, Enterprise AI · SPJIMR (MBA) · IIT Madras · INSEAD
+[LinkedIn](https://www.linkedin.com/in/pratham-sharma1) · [Kaggle](https://www.kaggle.com/theprathamsharma1)
